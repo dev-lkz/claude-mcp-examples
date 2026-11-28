@@ -57,6 +57,26 @@
           </div>
         </div>
 
+        <div class="filter-bar">
+          <div class="status-filters" role="group" aria-label="Filter by status">
+            <button type="button" class="filter-btn" data-status="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-btn" data-status="active" aria-pressed="false">Active</button>
+            <button type="button" class="filter-btn" data-status="completed" aria-pressed="false">Completed</button>
+          </div>
+
+          <label class="visually-hidden" for="category-filter">Filter by category</label>
+          <select id="category-filter">
+            <option value="all">All categories</option>
+            <option value="General">General</option>
+            <option value="Study">Study</option>
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+          </select>
+        </div>
+
+        <p id="task-counter" class="small-text task-counter" aria-live="polite"></p>
+        <p id="empty-message" class="empty-message" hidden>No tasks match</p>
+
         <ul id="task-list" class="task-list"></ul>
       </section>
     </main>

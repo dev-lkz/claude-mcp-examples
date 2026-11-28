@@ -60,3 +60,21 @@ export function toggleTask(tasks, taskId) {
 export function deleteTask(tasks, taskId) {
   return tasks.filter((task) => task.id !== taskId);
 }
+
+// status: "all" | "active" | "completed"; category: "all" or a category name.
+export function filterTasks(tasks, { status = "all", category = "all", search = "" } = {}) {
+  const term = search.toLowerCase();
+  return tasks.filter(
+    (task) =>
+      (status === "all" || task.completed === (status === "completed")) &&
+      (category === "all" || task.category === category) &&
+      task.title.toLowerCase().includes(term)
+  );
+}
+
+export function countRemaining(tasks) {
+  return {
+    remaining: tasks.filter((task) => !task.completed).length,
+    total: tasks.length
+  };
+}

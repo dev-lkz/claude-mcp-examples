@@ -1,13 +1,27 @@
-import { loadTasks, saveTasks, addTask, toggleTask, deleteTask } from "./tasks.js";
+import {
+  loadTasks,
+  saveTasks,
+  addTask,
+  toggleTask,
+  deleteTask,
+  filterTasks,
+  countRemaining
+} from "./tasks.js";
 
 const taskForm = document.getElementById("task-form");
 const taskTitleInput = document.getElementById("task-title");
 const taskCategorySelect = document.getElementById("task-category");
 const taskList = document.getElementById("task-list");
 const searchInput = document.getElementById("search-input");
+const statusButtons = document.querySelectorAll(".filter-btn");
+const categoryFilter = document.getElementById("category-filter");
+const taskCounter = document.getElementById("task-counter");
+const emptyMessage = document.getElementById("empty-message");
 
 let tasks = loadTasks();
 let searchTerm = "";
+let statusFilter = "all";
+let categoryFilterValue = "all";
 
 function updateTasks(nextTasks) {
   tasks = nextTasks;
@@ -16,9 +30,15 @@ function updateTasks(nextTasks) {
 }
 
 function renderTasks() {
-  const filteredTasks = tasks.filter((task) =>
-    task.title.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredTasks = filterTasks(tasks, {
+    status: statusFilter,
+    category: categoryFilterValue,
+    search: searchTerm
+  });
+
+  const { remaining, total } = countRemaining(tasks);
+  taskCounter.textContent = `${remaining} of ${total} ${total === 1 ? "task" : "tasks"} remaining`;
+  emptyMessage.hidden = filteredTasks.length > 0;
 
   taskList.innerHTML = "";
 
@@ -79,6 +99,21 @@ taskForm.addEventListener("submit", (event) => {
 
 searchInput.addEventListener("input", (event) => {
   searchTerm = event.target.value;
+  renderTasks();
+});
+
+statusButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    statusFilter = button.dataset.status;
+    statusButtons.forEach((other) =>
+      other.setAttribute("aria-pressed", String(other === button))
+    );
+    renderTasks();
+  });
+});
+
+categoryFilter.addEventListener("change", (event) => {
+  categoryFilterValue = event.target.value;
   renderTasks();
 });
 
