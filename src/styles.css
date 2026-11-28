@@ -73,6 +73,7 @@ h1 {
 }
 
 .task-form button,
+.edit-btn,
 .delete-btn {
   padding: 10px 14px;
   border: none;
@@ -85,6 +86,27 @@ h1 {
 
 .delete-btn {
   background: #ef4444;
+}
+
+.edit-btn {
+  background: #334155;
+}
+
+.task-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.task-title-input {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #3b82f6;
+  background: #111827;
+  color: #e2e8f0;
+  font: inherit;
+  font-weight: 700;
 }
 
 .tasks-header {

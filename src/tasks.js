@@ -61,6 +61,13 @@ export function deleteTask(tasks, taskId) {
   return tasks.filter((task) => task.id !== taskId);
 }
 
+// An empty or whitespace-only title is ignored, so the original title is kept.
+export function editTask(tasks, taskId, newTitle) {
+  const title = newTitle.trim();
+  if (!title) return tasks;
+  return tasks.map((task) => (task.id === taskId ? { ...task, title } : task));
+}
+
 // status: "all" | "active" | "completed"; category: "all" or a category name.
 export function filterTasks(tasks, { status = "all", category = "all", search = "" } = {}) {
   const term = search.toLowerCase();
