@@ -10,6 +10,7 @@ import {
   addTask,
   toggleTask,
   deleteTask,
+  editTask,
   filterTasks,
   countRemaining
 } from "../src/tasks.js";
@@ -177,5 +178,39 @@ describe("countRemaining", () => {
 
   test("returns zeros for an empty list", () => {
     assert.deepEqual(countRemaining([]), { remaining: 0, total: 0 });
+  });
+});
+
+describe("editTask", () => {
+  const other = { ...savedTask, id: 10, title: "Other task", completed: false };
+
+  test("changes only the title of the matching task", () => {
+    const result = editTask([savedTask, other], savedTask.id, "Renamed");
+    assert.deepEqual(result, [{ ...savedTask, title: "Renamed" }, other]);
+  });
+
+  test("keeps the completed state and category", () => {
+    const [edited] = editTask([savedTask], savedTask.id, "Renamed");
+    assert.equal(edited.completed, savedTask.completed);
+    assert.equal(edited.category, savedTask.category);
+  });
+
+  test("trims surrounding spaces", () => {
+    assert.equal(editTask([savedTask], savedTask.id, "  Renamed  ")[0].title, "Renamed");
+  });
+
+  test("keeps the original title when the new title is empty or only spaces", () => {
+    assert.deepEqual(editTask([savedTask], savedTask.id, ""), [savedTask]);
+    assert.deepEqual(editTask([savedTask], savedTask.id, "   "), [savedTask]);
+  });
+
+  test("changes nothing for an unknown id", () => {
+    assert.deepEqual(editTask([savedTask, other], 999, "Renamed"), [savedTask, other]);
+  });
+
+  test("does not change the original list", () => {
+    const original = [savedTask];
+    editTask(original, savedTask.id, "Renamed");
+    assert.deepEqual(original, [savedTask]);
   });
 });
