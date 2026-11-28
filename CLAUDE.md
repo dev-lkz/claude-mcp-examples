@@ -2,12 +2,27 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Repository status
+Working style, git workflow (branch naming, commits, PRs), validation and communication rules are defined in `AGENTS.md` and apply here:
 
-This repository (`claude-mcp-examples`) has just been created and has no source code yet: only a one-line `README.md`. There is no build system, package manifest, test suite, or lint configuration.
+@AGENTS.md
 
-Judging by the name, it is meant to hold Model Context Protocol (MCP) examples for Claude. Nothing has settled the language, SDK, or layout yet, so check with the user before picking a stack or structure.
+## Project
 
-Once code exists, update this file with:
-- Build, lint, and test commands, including how to run a single test
-- How examples are organized (for example, one self-contained example per directory or a shared workspace) and how to run or register an example MCP server with Claude
+TaskBoard Lite: a small vanilla JavaScript task manager (HTML, CSS, ES modules, no framework, no build step, no runtime dependencies). It exists as a demo project for GitHub MCP workflows with Claude Code, so work is normally driven by GitHub issues in `dev-lkz/claude-mcp-examples`.
+
+## Commands
+
+- `npm start` (or `npm run dev`): serves the repo root with `npx serve .`. The app must be served over HTTP; opening `index.html` from disk breaks the ES module import.
+- There is no test suite, linter or build yet. Issue #3 plans `node --test` with Node's built-in runner.
+
+## Architecture
+
+- `index.html` holds the static markup (add-task form, search box, empty `#task-list`) and loads `src/app.js` as a module.
+- `src/data.js` exports `initialTasks`, the seed tasks shown when nothing is saved.
+- `src/app.js` holds everything else. A module-level `tasks` array is the single source of truth. Every change (`addTask`, `toggleTask`, `deleteTask`) updates `tasks`, then calls `saveTasks()` and `renderTasks()`. `renderTasks()` rebuilds the whole list from scratch each time and applies the title search filter there.
+- Task shape: `{ id, title, category, completed }`. New tasks use `Date.now()` as `id`.
+- Persistence: tasks are saved in localStorage under `taskboard-lite:tasks`. Data under the old `tasks` key is still read and is removed on the next save. All storage access is wrapped in `try/catch`, and invalid or non-array data falls back to the seed tasks. Keep these guarantees when changing loading or saving.
+
+## Skills
+
+`.claude/skills/playwright-site-investigator/` contains a skill for exploring public websites with Playwright MCP. It is not part of the app.
