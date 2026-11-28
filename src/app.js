@@ -6,15 +6,44 @@ const taskCategorySelect = document.getElementById("task-category");
 const taskList = document.getElementById("task-list");
 const searchInput = document.getElementById("search-input");
 
-const STORAGE_KEY = "tasks";
+const STORAGE_KEY = "taskboard-lite:tasks";
+// Key used before namespacing; read once so existing saved tasks are not lost.
+const LEGACY_STORAGE_KEY = "tasks";
+
+// localStorage can throw (private mode, blocked site data), so every access is guarded.
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function parseTasks(raw) {
+  if (raw === null) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
 function loadTasks() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  return saved ? JSON.parse(saved) : [...initialTasks];
+  return (
+    parseTasks(readStorage(STORAGE_KEY)) ??
+    parseTasks(readStorage(LEGACY_STORAGE_KEY)) ??
+    [...initialTasks]
+  );
 }
 
 function saveTasks() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+  } catch {
+    // Storage unavailable or full: keep working in memory for this session.
+  }
 }
 
 let tasks = loadTasks();
