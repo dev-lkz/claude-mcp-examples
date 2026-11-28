@@ -127,6 +127,56 @@ h1 {
   gap: 12px;
 }
 
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.status-filters {
+  display: flex;
+  gap: 8px;
+}
+
+.filter-btn {
+  padding: 8px 14px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #0b1220;
+  color: #cbd5e1;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.filter-btn[aria-pressed="true"] {
+  border-color: #3b82f6;
+  background: #3b82f6;
+  color: white;
+}
+
+#category-filter {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #0b1220;
+  color: #e2e8f0;
+}
+
+.task-counter {
+  margin: 0 0 12px;
+}
+
+.empty-message {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed #273449;
+  border-radius: 12px;
+  color: #94a3b8;
+  text-align: center;
+}
+
 .task-title {
   margin: 0;
   font-weight: 700;

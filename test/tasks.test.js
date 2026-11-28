@@ -9,7 +9,9 @@ import {
   saveTasks,
   addTask,
   toggleTask,
-  deleteTask
+  deleteTask,
+  filterTasks,
+  countRemaining
 } from "../src/tasks.js";
 
 function fakeStorage(entries = {}) {
@@ -119,5 +121,61 @@ describe("deleteTask", () => {
   test("removes only the matching task", () => {
     const other = { ...savedTask, id: 10 };
     assert.deepEqual(deleteTask([savedTask, other], savedTask.id), [other]);
+  });
+});
+
+describe("filterTasks", () => {
+  const sample = [
+    { id: 1, title: "Learn Playwright MCP", category: "General", completed: true },
+    { id: 2, title: "Prepare GitHub MCP demo", category: "Work", completed: false },
+    { id: 3, title: "Review prompts", category: "Study", completed: true },
+    { id: 4, title: "Plan video", category: "Work", completed: false }
+  ];
+  const ids = (tasks) => tasks.map((task) => task.id);
+
+  test("returns every task with the default filters", () => {
+    assert.deepEqual(ids(filterTasks(sample)), [1, 2, 3, 4]);
+  });
+
+  test("active shows only tasks that are not completed", () => {
+    assert.deepEqual(ids(filterTasks(sample, { status: "active" })), [2, 4]);
+  });
+
+  test("completed shows only completed tasks", () => {
+    assert.deepEqual(ids(filterTasks(sample, { status: "completed" })), [1, 3]);
+  });
+
+  test("a category shows only tasks in that category", () => {
+    assert.deepEqual(ids(filterTasks(sample, { category: "Work" })), [2, 4]);
+  });
+
+  test("search is case-insensitive", () => {
+    assert.deepEqual(ids(filterTasks(sample, { search: "mcp" })), [1, 2]);
+  });
+
+  test("status, category and search apply together", () => {
+    assert.deepEqual(
+      ids(filterTasks(sample, { status: "active", category: "Work", search: "mcp" })),
+      [2]
+    );
+  });
+
+  test("returns an empty list when nothing matches", () => {
+    assert.deepEqual(filterTasks(sample, { status: "completed", category: "Work" }), []);
+  });
+});
+
+describe("countRemaining", () => {
+  test("counts tasks that are not completed, out of all tasks", () => {
+    const tasks = [
+      { ...savedTask, id: 1, completed: true },
+      { ...savedTask, id: 2, completed: false },
+      { ...savedTask, id: 3, completed: false }
+    ];
+    assert.deepEqual(countRemaining(tasks), { remaining: 2, total: 3 });
+  });
+
+  test("returns zeros for an empty list", () => {
+    assert.deepEqual(countRemaining([]), { remaining: 0, total: 0 });
   });
 });
