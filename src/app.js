@@ -1,4 +1,4 @@
-import { initialTasks } from "./data.js";
+import { loadTasks, saveTasks, addTask, toggleTask, deleteTask } from "./tasks.js";
 
 const taskForm = document.getElementById("task-form");
 const taskTitleInput = document.getElementById("task-title");
@@ -6,48 +6,14 @@ const taskCategorySelect = document.getElementById("task-category");
 const taskList = document.getElementById("task-list");
 const searchInput = document.getElementById("search-input");
 
-const STORAGE_KEY = "taskboard-lite:tasks";
-// Key used before namespacing; read once so existing saved tasks are not lost.
-const LEGACY_STORAGE_KEY = "tasks";
-
-// localStorage can throw (private mode, blocked site data), so every access is guarded.
-function readStorage(key) {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function parseTasks(raw) {
-  if (raw === null) return null;
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-function loadTasks() {
-  return (
-    parseTasks(readStorage(STORAGE_KEY)) ??
-    parseTasks(readStorage(LEGACY_STORAGE_KEY)) ??
-    [...initialTasks]
-  );
-}
-
-function saveTasks() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-    localStorage.removeItem(LEGACY_STORAGE_KEY);
-  } catch {
-    // Storage unavailable or full: keep working in memory for this session.
-  }
-}
-
 let tasks = loadTasks();
 let searchTerm = "";
+
+function updateTasks(nextTasks) {
+  tasks = nextTasks;
+  saveTasks(tasks);
+  renderTasks();
+}
 
 function renderTasks() {
   const filteredTasks = tasks.filter((task) =>
@@ -66,7 +32,7 @@ function renderTasks() {
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = task.completed;
-    checkbox.addEventListener("change", () => toggleTask(task.id));
+    checkbox.addEventListener("change", () => updateTasks(toggleTask(tasks, task.id)));
 
     const content = document.createElement("div");
 
@@ -87,43 +53,13 @@ function renderTasks() {
     const deleteButton = document.createElement("button");
     deleteButton.className = "delete-btn";
     deleteButton.textContent = "Delete";
-    deleteButton.addEventListener("click", () => deleteTask(task.id));
+    deleteButton.addEventListener("click", () => updateTasks(deleteTask(tasks, task.id)));
 
     li.appendChild(leftSide);
     li.appendChild(deleteButton);
 
     taskList.appendChild(li);
   });
-}
-
-function addTask(title, category) {
-  const newTask = {
-    id: Date.now(),
-    title,
-    category,
-    completed: false
-  };
-
-  tasks.unshift(newTask);
-  saveTasks();
-  renderTasks();
-}
-
-function toggleTask(taskId) {
-  tasks = tasks.map((task) =>
-    task.id === taskId
-      ? { ...task, completed: !task.completed }
-      : task
-  );
-
-  saveTasks();
-  renderTasks();
-}
-
-function deleteTask(taskId) {
-  tasks = tasks.filter((task) => task.id !== taskId);
-  saveTasks();
-  renderTasks();
 }
 
 taskForm.addEventListener("submit", (event) => {
@@ -137,7 +73,7 @@ taskForm.addEventListener("submit", (event) => {
     return;
   }
 
-  addTask(title, category);
+  updateTasks(addTask(tasks, title, category));
   taskForm.reset();
 });
 

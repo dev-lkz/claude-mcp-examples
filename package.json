@@ -2,9 +2,11 @@
   "name": "github-mcp-demo-repo",
   "version": "1.0.0",
   "description": "A small demo web app for showcasing GitHub MCP workflows in Claude Code.",
+  "type": "module",
   "scripts": {
     "start": "npx serve .",
-    "dev": "npx serve ."
+    "dev": "npx serve .",
+    "test": "node --test"
   },
   "keywords": [
     "demo",

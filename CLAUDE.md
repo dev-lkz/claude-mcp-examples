@@ -13,13 +13,15 @@ TaskBoard Lite: a small vanilla JavaScript task manager (HTML, CSS, ES modules, 
 ## Commands
 
 - `npm start` (or `npm run dev`): serves the repo root with `npx serve .`. The app must be served over HTTP; opening `index.html` from disk breaks the ES module import.
-- There is no test suite, linter or build yet. Issue #3 plans `node --test` with Node's built-in runner.
+- `npm test`: runs the tests in `test/` with Node's built-in test runner (`node --test`), no dependencies. Run one file with `node --test test/tasks.test.js`, or one test by name with `node --test --test-name-pattern="<name>"`.
+- There is no linter or build step.
 
 ## Architecture
 
 - `index.html` holds the static markup (add-task form, search box, empty `#task-list`) and loads `src/app.js` as a module.
 - `src/data.js` exports `initialTasks`, the seed tasks shown when nothing is saved.
-- `src/app.js` holds everything else. A module-level `tasks` array is the single source of truth. Every change (`addTask`, `toggleTask`, `deleteTask`) updates `tasks`, then calls `saveTasks()` and `renderTasks()`. `renderTasks()` rebuilds the whole list from scratch each time and applies the title search filter there.
+- `src/tasks.js` holds the task logic with no DOM access, so it can be tested in Node: `loadTasks`/`saveTasks` (storage is an optional argument; tests pass a fake, the app passes nothing) and the pure list functions `addTask`, `toggleTask`, `deleteTask`, which return a new array instead of mutating.
+- `src/app.js` is page code only. A module-level `tasks` array is the single source of truth. Every change goes through `updateTasks(next)`, which replaces `tasks`, saves, and calls `renderTasks()`. `renderTasks()` rebuilds the whole list from scratch each time and applies the title search filter there.
 - Task shape: `{ id, title, category, completed }`. New tasks use `Date.now()` as `id`.
 - Persistence: tasks are saved in localStorage under `taskboard-lite:tasks`. Data under the old `tasks` key is still read and is removed on the next save. All storage access is wrapped in `try/catch`, and invalid or non-array data falls back to the seed tasks. Keep these guarantees when changing loading or saving.
 
